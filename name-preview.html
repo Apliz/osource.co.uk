@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Name layout preview | Anton Plisnier</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; }
+    #site {
+      position: fixed;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+  </style>
+  <style id="editor-style">
+      #name-editor { display: contents; }
+
+      #name-editor #name-box {
+        position: absolute;
+        z-index: 20;
+        outline: 1px dashed var(--ink);
+        box-shadow: 0 0 0 2px var(--card);
+        pointer-events: none;
+      }
+
+      #name-editor :is(#name-move, #name-resize) {
+        position: absolute;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        color: var(--ink);
+        touch-action: none;
+        user-select: none;
+        pointer-events: auto;
+      }
+
+      #name-editor #name-move {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+
+      #name-editor #name-resize {
+        inset: auto -6px -6px auto;
+        display: grid;
+        place-items: end;
+        width: 44px;
+        height: 44px;
+        cursor: nwse-resize;
+      }
+
+      #name-editor #name-resize svg {
+        width: 22px;
+        height: 22px;
+        padding: 3px;
+        border: 1px solid var(--ink);
+        border-radius: 3px;
+        background: var(--card);
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+      }
+
+      #name-editor[data-drag] #name-box { outline-style: solid; }
+      #name-editor[data-drag="move"] #name-move { cursor: grabbing; }
+      #name-editor[data-drag="resize"] #name-resize svg {
+        background: var(--ink);
+        color: var(--card);
+      }
+
+      #name-editor .name-dock {
+        position: absolute;
+        z-index: 21;
+        top: .35rem;
+        left: 50%;
+        translate: -50%;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        grid-template-areas: "cue cue cue" "size reset view";
+        align-items: center;
+        gap: 0 .35rem;
+        padding: .125rem .25rem;
+        border: 1px solid var(--card-edge);
+        border-radius: 5px;
+        background: var(--card);
+        box-shadow: 0 2px 6px color-mix(in srgb, var(--card-shadow) 24%, transparent);
+        color: var(--ink);
+        font: 600 .75rem/1.2 var(--sans);
+      }
+
+      #name-editor .name-cue {
+        grid-area: cue;
+        margin: 0;
+        padding: .12rem .4rem 0;
+        color: var(--muted);
+        font-size: .7rem;
+      }
+
+      #name-editor .name-size-control {
+        grid-area: size;
+        display: grid;
+        grid-template-columns: auto 4.75rem minmax(3rem, auto);
+        align-items: center;
+        gap: .35rem;
+        padding-inline: .4rem .2rem;
+      }
+
+      #name-editor #name-size {
+        width: 100%;
+        min-width: 0;
+        min-height: 2.75rem;
+        margin: 0;
+        accent-color: var(--accent);
+        cursor: ew-resize;
+      }
+
+      #name-editor #name-size-value {
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: .68rem;
+        white-space: nowrap;
+      }
+
+      #name-editor :is(#name-reset, #name-view) {
+        min-width: 44px;
+        min-height: 44px;
+        padding: .2rem .55rem;
+        border: 0;
+        border-radius: 3px;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      #name-editor #name-reset { grid-area: reset; }
+      #name-editor #name-view {
+        grid-area: view;
+        background: var(--ink);
+        color: var(--card);
+      }
+
+      #name-editor #name-reset:hover { background: var(--hover); }
+      #name-editor #name-view:hover {
+        background: var(--accent);
+        color: var(--card);
+      }
+      #name-editor :is(button, input):focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+
+      #name-editor[data-viewing] :is(#name-box, .name-cue, .name-size-control, #name-reset) {
+        display: none;
+      }
+
+      #name-editor[data-viewing] .name-dock {
+        top: .9rem;
+        display: block;
+        padding: 0;
+        border: 0;
+        background: transparent;
+      }
+
+      #name-editor .name-sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      @media (max-width: 50rem) {
+        /* The dock replaces masthead controls only while editing. */
+        body:has(#name-editor:not([data-viewing])) .masthead :is(.wordmark, .theme-toggle) {
+          visibility: hidden;
+        }
+
+        #name-editor .name-dock {
+          inset: .25rem var(--edge) auto;
+          translate: none;
+          grid-template-areas: "size reset view";
+          gap: 0 .2rem;
+        }
+
+        #name-editor .name-size-control {
+          grid-template-columns: auto minmax(0, 1fr) minmax(2.6rem, auto);
+          gap: .3rem;
+          padding-inline: .25rem;
+        }
+
+        #name-editor .name-cue { display: none; }
+        #name-editor :is(#name-reset, #name-view) { padding-inline: .35rem; }
+
+        #name-editor[data-viewing] .name-dock {
+          top: .375rem;
+          right: auto;
+          left: 50%;
+          translate: -50%;
+        }
+
+        body:has(#name-editor[data-viewing]) .masthead .wordmark {
+          max-width: calc(50% - var(--edge) - 3.25rem);
+        }
+      }
+
+      @media (37.5rem <= width <= 50rem) {
+        #name-editor .name-dock {
+          grid-template-columns: auto minmax(0, 1fr) auto auto;
+          grid-template-areas: "cue size reset view";
+        }
+
+        #name-editor .name-cue { display: block; }
+      }
+
+      @media (max-width: 28rem) {
+        body:has(#name-editor[data-viewing]) .masthead .wordmark > span,
+        #name-editor .name-size-control label {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+
+        #name-editor .name-size-control {
+          grid-template-columns: minmax(0, 1fr) minmax(2.6rem, auto);
+        }
+      }
+
+      @media (max-width: 25rem) {
+        body:has(#name-editor[data-viewing]) .masthead .theme-toggle {
+          width: 44px;
+          padding-inline: 0;
+        }
+
+        body:has(#name-editor[data-viewing]) .masthead .theme-toggle > span:last-child {
+          display: none;
+        }
+      }
+  </style>
+  <script src="name-preview.js" defer></script>
+</head>
+<body>
+  <iframe id="site" src="./index.html" title="Portfolio name layout preview"></iframe>
+  <template id="editor">
+    <div id="name-editor">
+      <div id="name-box">
+        <button type="button" id="name-move" aria-label="Move name" aria-describedby="name-move-help"></button>
+        <button type="button" id="name-resize" aria-label="Resize name" aria-describedby="name-resize-help">
+          <svg viewBox="0 0 16 16" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 6V2.5H6m4 11h3.5V10m-11-7.5 11 11"/>
+          </svg>
+        </button>
+        <span class="name-sr-only" id="name-move-help">Drag the name or use the arrow keys. Hold Shift to move faster.</span>
+        <span class="name-sr-only" id="name-resize-help">Drag the corner or use plus, minus or the arrow keys to resize.</span>
+      </div>
+      <div class="name-dock" role="group" aria-label="Name layout controls">
+        <p class="name-cue">Drag the name to move it, or the corner to resize.</p>
+        <div class="name-size-control">
+          <label for="name-size">Size</label>
+          <input type="range" id="name-size">
+          <output for="name-size" id="name-size-value" aria-live="off"></output>
+        </div>
+        <button type="button" id="name-reset">Reset</button>
+        <button type="button" id="name-view"><span data-label>Preview</span></button>
+      </div>
+    </div>
+  </template>
+</body>
+</html>
